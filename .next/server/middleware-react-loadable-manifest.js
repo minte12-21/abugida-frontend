@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST="{\"lib\\\\api.js -> ./image\":{\"id\":\"lib\\\\api.js -> ./image\",\"files\":[\"static/chunks/_app-pages-browser_src_lib_image_js.js\"]}}"
