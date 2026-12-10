@@ -347,7 +347,7 @@ export default function Shell({ children }) {
           )}
           <div className="relative flex-1 min-h-0">
             {(busy > 0 || routing) && <div className="progress-bar" />}
-            <main ref={mainRef} className="absolute inset-0 overflow-y-auto overscroll-contain" style={{ bottom: 'var(--kb-nav, 0px)' }}>
+            <main ref={mainRef} onScroll={() => { window.__abuScroll = performance.now() + 180; }} className="absolute inset-0 overflow-y-auto overscroll-contain" style={{ bottom: 'var(--kb-nav, 0px)', WebkitOverflowScrolling: 'touch' }}>
               <div key={pathname} className="page-enter min-h-full">
                 {children}
               </div>

@@ -28,13 +28,13 @@ export default function ProductCard({ p, delay = 0 }) {
     >
       {/* the photo fills the whole top of the card */}
       <div className="relative w-full aspect-[4/5] bg-soft">
-        {p.images[0] ? <img src={p.images[0]} alt={name(p)} className="absolute inset-0 w-full h-full object-cover" loading="lazy" /> : <div className="absolute inset-0 skeleton" />}
+        {p.images[0] ? <img src={p.images[0]} alt={name(p)} className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" /> : <div className="absolute inset-0 skeleton" />}
         <div className="absolute top-2 left-2">
           <GenderBadge gender={p.gender} />
         </div>
         <button
           onClick={stop(() => favs.toggle(p.id))}
-          className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-surface/85 backdrop-blur shadow flex items-center justify-center ${fav ? 'text-red-500' : 'text-ink'}`}
+          className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-surface/90 shadow flex items-center justify-center ${fav ? 'text-red-500' : 'text-ink'}`}
           aria-label="favorite"
         >
           <Icon name="heart" size={19} fill={fav ? 'currentColor' : 'none'} />

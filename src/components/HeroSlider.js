@@ -35,7 +35,7 @@ export default function HeroSlider({ onShop }) {
     pausedUntil.current = Date.now() + 6000;
     goTo(i);
   };
-  const arrow = 'absolute top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/35 backdrop-blur text-white flex items-center justify-center active:scale-90 transition';
+  const arrow = 'absolute top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/40 text-white flex items-center justify-center active:scale-90 transition';
 
   return (
     <div className="relative mx-3 mt-3 rounded-[28px] overflow-hidden ring-2 ring-gold/70 shadow-[0_10px_24px_rgba(16,32,143,.25)]">
@@ -48,7 +48,7 @@ export default function HeroSlider({ onShop }) {
       >
         {SLIDES.map((src, i) => (
           <div key={src} className="relative shrink-0 w-full snap-center h-[190px] skeleton">
-            <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} draggable={false} />
+            <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
           </div>
         ))}
       </div>

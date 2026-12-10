@@ -23,7 +23,10 @@ export default function LoopScroll({ children, speed = 28, arrows = false, class
       const dt = Math.min(now - last, 64);
       last = now;
       const h = half();
-      if (now >= s.pausedUntil && h > 0) {
+      const pageScrolling = typeof window !== 'undefined' && window.__abuScroll && now < window.__abuScroll;
+      if (document.hidden || pageScrolling) {
+        s.pos = el.scrollLeft; // pause while the page is scrolling (keeps scrolling smooth)
+      } else if (now >= s.pausedUntil && h > 0) {
         if (Math.abs(el.scrollLeft - s.pos) > 2) s.pos = el.scrollLeft; // user moved it
         s.pos += (speed * dt) / 1000;
         if (s.pos >= h) s.pos -= h;
