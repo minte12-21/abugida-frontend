@@ -219,35 +219,54 @@ export default function Shell({ children }) {
     return () => clearTimeout(id);
   }, []);
 
-  // Keyboard handling: the viewport is configured as "overlays-content", so the fixed bars never move.
-  // We only add bottom padding to the scroll area so the focused field stays visible above the keyboard.
+  // Keyboard handling (works whether the browser resizes the page or overlays it):
+  // - the app frame keeps the FULL screen height, so the header and bottom nav never move (the keyboard just covers the nav)
+  // - the middle area (pages, forms, sheets, chat) ends right above the keyboard and scrolls the typed field into view
   useEffect(() => {
     const vv = window.visualViewport;
     const root = document.documentElement;
+    let full = Math.max(window.innerHeight, vv ? vv.height : 0);
+    let t1;
+    const focusActive = () => {
+      const el = document.activeElement;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
     const update = () => {
-      // The header and the bottom nav never move (the keyboard simply covers the nav). Only the middle area
-      // (pages, forms, sheets, chat) ends above the keyboard, so the field you type in is always visible.
-      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const h = vv ? vv.height : window.innerHeight;
+      // no keyboard open -> remember the real full height (also handles rotation / address-bar changes)
+      if (h > full * 0.85) full = Math.max(window.innerHeight, h);
+      const kb = Math.max(0, full - h - (vv ? vv.offsetTop : 0));
       const nav = document.getElementById('app-nav');
       const navH = nav ? nav.offsetHeight : NAV_HEIGHT;
+      root.style.setProperty('--fh', full + 'px');
       root.style.setProperty('--kb', kb + 'px');
       root.style.setProperty('--kb-nav', Math.max(0, kb - navH) + 'px');
-      if (vv && (vv.offsetTop > 0 || window.scrollY > 0)) window.scrollTo(0, 0);
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+      if (kb > 80) {
+        clearTimeout(t1);
+        t1 = setTimeout(focusActive, 120);
+      }
     };
     const onFocus = (e) => {
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+        setTimeout(focusActive, 350);
+        setTimeout(focusActive, 750);
+      }
     };
     if (vv) {
       vv.addEventListener('resize', update);
       vv.addEventListener('scroll', update);
     }
+    window.addEventListener('resize', update);
     document.addEventListener('focusin', onFocus);
     update();
     return () => {
+      clearTimeout(t1);
       if (vv) {
         vv.removeEventListener('resize', update);
         vv.removeEventListener('scroll', update);
       }
+      window.removeEventListener('resize', update);
       document.removeEventListener('focusin', onFocus);
     };
   }, []);
@@ -312,7 +331,7 @@ export default function Shell({ children }) {
   return (
     <>
       <Loader done={minDone && !loading} />
-      <div className="fixed inset-0 flex justify-center app-backdrop">
+      <div className="fixed inset-x-0 top-0 flex justify-center app-backdrop" style={{ height: 'var(--fh, 100%)' }}>
         <div className="relative w-full max-w-[400px] h-full flex flex-col bg-surface overflow-hidden md:shadow-[0_0_70px_rgba(16,32,143,.28)]">
           <Header section={previewing ? 'user' : section} />
           {previewing && (
