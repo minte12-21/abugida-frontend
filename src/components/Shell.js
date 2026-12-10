@@ -368,9 +368,9 @@ export default function Shell({ children }) {
           <div className="relative flex-1 min-h-0">
             {(busy > 0 || routing) && <div className="progress-bar" />}
             <main ref={mainRef} onScroll={() => { window.__abuScroll = performance.now() + 180; }} className="absolute inset-0 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
-              <div key={pathname} className="page-enter h-full">
+              {/* chat pages: the whole chat ends above the keyboard (text box stays visible). Other pages: extra scroll room instead. */}
+              <div key={pathname} className="page-enter h-full" style={/\/chat(\/|$)/.test(pathname) ? { paddingBottom: 'var(--kb, 0px)' } : undefined}>
                 {children}
-                {/* extra scroll room under normal pages while the keyboard is open (chat pages lift their own input bar) */}
                 {!/\/chat(\/|$)/.test(pathname) && <div aria-hidden style={{ height: 'var(--kb, 0px)' }} />}
               </div>
             </main>
