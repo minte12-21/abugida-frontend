@@ -1,0 +1,7 @@
+{
+  "/page": "app/page.js",
+  "/login/page": "app/login/page.js",
+  "/owner/page": "app/owner/page.js",
+  "/owner/more/page": "app/owner/more/page.js",
+  "/owner/settings/page": "app/owner/settings/page.js"
+}
