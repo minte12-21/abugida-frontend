@@ -17,6 +17,7 @@ export const viewport = {
   themeColor: '#10208F',
   // the app frame follows the visible viewport (see Shell.js), so the keyboard never covers inputs
   viewportFit: 'cover',
+  interactiveWidget: 'overlays-content',
 };
 
 export default function RootLayout({ children }) {

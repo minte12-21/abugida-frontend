@@ -116,7 +116,7 @@ export function Sheet({ title, onClose, children, tall = false }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div className="absolute inset-0 z-[60] flex flex-col justify-end" style={{ paddingBottom: 'var(--kb-nav, 0px)' }}>
+    <div className="absolute inset-x-0 top-0 z-[60] flex flex-col justify-end" style={{ bottom: 'var(--kb-nav, 0px)' }}>
       <div className="absolute inset-0 bg-black/50 animate-fade" onClick={onClose} />
       <div className={`relative bg-surface rounded-t-[28px] flex flex-col animate-sheet shadow-2xl ${tall ? 'h-[92%]' : 'max-h-[92%]'}`}>
         <div className="flex items-center justify-between px-5 pt-4 pb-2 shrink-0">

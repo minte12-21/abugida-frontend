@@ -168,7 +168,7 @@ function BottomNav({ section }) {
   const badgeFor = (it) => (it.badge === 'cart' ? cart.count : it.badge === 'chat' && user && unread.data ? unread.data.count : it.badge === 'orders' && newOrders.data ? newOrders.data.count : 0);
 
   return (
-    <nav className="shrink-0 z-30 px-3 pt-1 pb-[max(env(safe-area-inset-bottom),10px)] bg-gradient-to-t from-navy/80 to-transparent">
+    <nav id="app-nav" className="shrink-0 z-30 px-3 pt-1 pb-[max(env(safe-area-inset-bottom),10px)] bg-gradient-to-t from-navy/80 to-transparent">
       <div className="flex rounded-[30px] bg-surface shadow-[0_8px_26px_rgba(16,32,143,.28)] border border-gold/60 px-1 py-1.5">
         {items.map((it) => {
           const on = active(it);
@@ -225,13 +225,14 @@ export default function Shell({ children }) {
     const vv = window.visualViewport;
     const root = document.documentElement;
     const update = () => {
-      // The whole app frame is sized to the VISIBLE area (above the keyboard). Header stays on top, the bottom
-      // nav stays fixed at the bottom of the visible area, and only the middle (forms / chat) shrinks and scrolls.
-      if (vv) {
-        root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-        root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
-      }
-      if (window.scrollY > 0) window.scrollTo(0, 0);
+      // The header and the bottom nav never move (the keyboard simply covers the nav). Only the middle area
+      // (pages, forms, sheets, chat) ends above the keyboard, so the field you type in is always visible.
+      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const nav = document.getElementById('app-nav');
+      const navH = nav ? nav.offsetHeight : NAV_HEIGHT;
+      root.style.setProperty('--kb', kb + 'px');
+      root.style.setProperty('--kb-nav', Math.max(0, kb - navH) + 'px');
+      if (vv && (vv.offsetTop > 0 || window.scrollY > 0)) window.scrollTo(0, 0);
     };
     const onFocus = (e) => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
@@ -311,7 +312,7 @@ export default function Shell({ children }) {
   return (
     <>
       <Loader done={minDone && !loading} />
-      <div className="fixed inset-x-0 flex justify-center app-backdrop" style={{ top: 'var(--vvt, 0px)', height: 'var(--vvh, 100%)' }}>
+      <div className="fixed inset-0 flex justify-center app-backdrop">
         <div className="relative w-full max-w-[400px] h-full flex flex-col bg-surface overflow-hidden md:shadow-[0_0_70px_rgba(16,32,143,.28)]">
           <Header section={previewing ? 'user' : section} />
           {previewing && (
@@ -327,7 +328,7 @@ export default function Shell({ children }) {
           )}
           <div className="relative flex-1 min-h-0">
             {(busy > 0 || routing) && <div className="progress-bar" />}
-            <main ref={mainRef} className="absolute inset-0 overflow-y-auto overscroll-contain" style={{ paddingBottom: 'var(--kb-nav, 0px)' }}>
+            <main ref={mainRef} className="absolute inset-0 overflow-y-auto overscroll-contain" style={{ bottom: 'var(--kb-nav, 0px)' }}>
               <div key={pathname} className="page-enter min-h-full">
                 {children}
               </div>
