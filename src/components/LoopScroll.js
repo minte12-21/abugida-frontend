@@ -18,14 +18,24 @@ export default function LoopScroll({ children, speed = 28, arrows = false, class
     const s = state.current;
     let raf;
     let last = performance.now();
-    const half = () => el.scrollWidth / 2;
+    // measure once (and on resize) instead of every frame: reading scrollWidth each frame forces a layout and makes scrolling stutter
+    let halfW = el.scrollWidth / 2;
+    const measure = () => {
+      halfW = el.scrollWidth / 2;
+    };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    let visible = true;
+    const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(([en]) => (visible = en.isIntersecting)) : null;
+    if (io) io.observe(el);
+    const half = () => halfW;
     const tick = (now) => {
       const dt = Math.min(now - last, 64);
       last = now;
       const h = half();
       const pageScrolling = typeof window !== 'undefined' && window.__abuScroll && now < window.__abuScroll;
-      if (document.hidden || pageScrolling) {
-        s.pos = el.scrollLeft; // pause while the page is scrolling (keeps scrolling smooth)
+      if (document.hidden || pageScrolling || !visible) {
+        s.pos = el.scrollLeft;
       } else if (now >= s.pausedUntil && h > 0) {
         if (Math.abs(el.scrollLeft - s.pos) > 2) s.pos = el.scrollLeft; // user moved it
         s.pos += (speed * dt) / 1000;
@@ -47,7 +57,11 @@ export default function LoopScroll({ children, speed = 28, arrows = false, class
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      if (io) io.disconnect();
+    };
   }, [loop, speed]);
 
   const pause = (ms = 2500) => {

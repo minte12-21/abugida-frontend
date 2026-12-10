@@ -118,14 +118,14 @@ export function Sheet({ title, onClose, children, tall = false }) {
   return (
     <div className="absolute inset-x-0 top-0 z-[60] flex flex-col justify-end" style={{ bottom: 'var(--kb-nav, 0px)' }}>
       <div className="absolute inset-0 bg-black/50 animate-fade" onClick={onClose} />
-      <div className={`relative bg-surface rounded-t-[28px] flex flex-col animate-sheet shadow-2xl ${tall ? 'h-[92%]' : 'max-h-[92%]'}`}>
+      <div className={`relative bg-surface rounded-t-[28px] flex flex-col animate-sheet shadow-2xl ${tall ? 'h-full' : 'max-h-full'}`}>
         <div className="flex items-center justify-between px-5 pt-4 pb-2 shrink-0">
           <div className="font-extrabold text-ink text-lg">{title}</div>
           <button onClick={onClose} className="w-9 h-9 rounded-full bg-soft text-ink flex items-center justify-center" aria-label="close">
             <Icon name="x" size={18} />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 pb-6 pt-1">{children}</div>
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-8 pt-1">{children}</div>
       </div>
     </div>
   );

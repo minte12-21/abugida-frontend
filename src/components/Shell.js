@@ -235,7 +235,13 @@ export default function Shell({ children }) {
       const h = vv ? vv.height : window.innerHeight;
       // no keyboard open -> remember the real full height (also handles rotation / address-bar changes)
       if (h > full * 0.85) full = Math.max(window.innerHeight, h);
-      const kb = Math.max(0, full - h - (vv ? vv.offsetTop : 0));
+      // the frame is pinned to the top of what you SEE (offsetTop), so the browser panning the page never lifts the nav
+      // only count it as a keyboard when a text field is focused and the gap is big (ignores browser bars / zoom)
+      const ae = document.activeElement;
+      const typing = !!ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      let kb = Math.max(0, full - h);
+      if (!typing || kb < 120) kb = 0;
+      root.style.setProperty('--vvt', (vv ? Math.round(vv.offsetTop) : 0) + 'px');
       const nav = document.getElementById('app-nav');
       const navH = nav ? nav.offsetHeight : NAV_HEIGHT;
       root.style.setProperty('--fh', full + 'px');
@@ -331,7 +337,7 @@ export default function Shell({ children }) {
   return (
     <>
       <Loader done={minDone && !loading} />
-      <div className="fixed inset-x-0 top-0 flex justify-center app-backdrop" style={{ height: 'var(--fh, 100%)' }}>
+      <div className="fixed inset-x-0 flex justify-center app-backdrop" style={{ top: 'var(--vvt, 0px)', height: 'var(--fh, 100%)' }}>
         <div className="relative w-full max-w-[400px] h-full flex flex-col bg-surface overflow-hidden md:shadow-[0_0_70px_rgba(16,32,143,.28)]">
           <Header section={previewing ? 'user' : section} />
           {previewing && (
