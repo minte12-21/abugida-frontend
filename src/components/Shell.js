@@ -225,13 +225,16 @@ export default function Shell({ children }) {
     const vv = window.visualViewport;
     const root = document.documentElement;
     const update = () => {
-      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-      root.style.setProperty('--kb', kb + 'px');
-      root.style.setProperty('--kb-nav', Math.max(0, kb - NAV_HEIGHT) + 'px');
-      if (vv && (vv.offsetTop > 0 || window.scrollY > 0)) window.scrollTo(0, 0); // iOS may nudge the page when the keyboard opens
+      // The whole app frame is sized to the VISIBLE area (above the keyboard). Header stays on top, the bottom
+      // nav stays fixed at the bottom of the visible area, and only the middle (forms / chat) shrinks and scrolls.
+      if (vv) {
+        root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+        root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
+      }
+      if (window.scrollY > 0) window.scrollTo(0, 0);
     };
     const onFocus = (e) => {
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320);
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
     };
     if (vv) {
       vv.addEventListener('resize', update);
@@ -308,7 +311,7 @@ export default function Shell({ children }) {
   return (
     <>
       <Loader done={minDone && !loading} />
-      <div className="fixed inset-0 flex justify-center app-backdrop">
+      <div className="fixed inset-x-0 flex justify-center app-backdrop" style={{ top: 'var(--vvt, 0px)', height: 'var(--vvh, 100%)' }}>
         <div className="relative w-full max-w-[400px] h-full flex flex-col bg-surface overflow-hidden md:shadow-[0_0_70px_rgba(16,32,143,.28)]">
           <Header section={previewing ? 'user' : section} />
           {previewing && (

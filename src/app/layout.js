@@ -4,7 +4,9 @@ import Providers from '@/components/Providers';
 export const metadata = {
   title: 'ABUGIDA — Kids Fashion',
   description: 'Stylish & comfy kids fashion — ABUGIDA',
-  icons: { icon: '/logo.png' },
+  icons: { icon: '/logo.png', apple: '/icons/apple-touch-icon.png' },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'ABUGIDA', statusBarStyle: 'black-translucent' },
 };
 
 export const viewport = {
@@ -13,8 +15,8 @@ export const viewport = {
   maximumScale: 1,
   userScalable: false,
   themeColor: '#10208F',
-  // keyboard overlays the page instead of resizing it, so the fixed top/bottom bars never jump
-  interactiveWidget: 'overlays-content',
+  // the app frame follows the visible viewport (see Shell.js), so the keyboard never covers inputs
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }) {
