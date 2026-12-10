@@ -227,9 +227,21 @@ export default function Shell({ children }) {
     const root = document.documentElement;
     let full = Math.max(window.innerHeight, vv ? vv.height : 0);
     let t1;
+    // Nothing is resized when the keyboard opens (the layout stays exactly as it is). We only scroll the form, so the field you
+    // are typing in sits just above the keyboard. Extra scroll room is added under the content (see --kb in globals/ui).
     const focusActive = () => {
       const el = document.activeElement;
-      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !vv) return;
+      const visibleBottom = vv.offsetTop + vv.height - 14;
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= visibleBottom) return;
+      let p = el.parentElement;
+      while (p && p !== document.body) {
+        const oy = getComputedStyle(p).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) break;
+        p = p.parentElement;
+      }
+      if (p && p !== document.body) p.scrollBy({ top: r.bottom - visibleBottom, behavior: 'smooth' });
     };
     const update = () => {
       const h = vv ? vv.height : window.innerHeight;
@@ -249,7 +261,6 @@ export default function Shell({ children }) {
         if (lift < 40) lift = 0;
       }
       root.style.setProperty('--kb', lift + 'px');
-      root.style.setProperty('--kb-nav', lift + 'px');
       if (window.scrollY > 0) window.scrollTo(0, 0);
       if (lift > 0) {
         clearTimeout(t1);
@@ -259,7 +270,7 @@ export default function Shell({ children }) {
     const onFocus = (e) => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
         setTimeout(focusActive, 350);
-        setTimeout(focusActive, 750);
+        setTimeout(focusActive, 800);
       }
     };
     if (vv) {
@@ -356,9 +367,11 @@ export default function Shell({ children }) {
           )}
           <div className="relative flex-1 min-h-0">
             {(busy > 0 || routing) && <div className="progress-bar" />}
-            <main ref={mainRef} onScroll={() => { window.__abuScroll = performance.now() + 180; }} className="absolute inset-0 overflow-y-auto overscroll-contain" style={{ bottom: 'var(--kb-nav, 0px)', WebkitOverflowScrolling: 'touch' }}>
-              <div key={pathname} className="page-enter min-h-full">
+            <main ref={mainRef} onScroll={() => { window.__abuScroll = performance.now() + 180; }} className="absolute inset-0 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+              <div key={pathname} className="page-enter h-full">
                 {children}
+                {/* extra scroll room under normal pages while the keyboard is open (chat pages lift their own input bar) */}
+                {!/\/chat(\/|$)/.test(pathname) && <div aria-hidden style={{ height: 'var(--kb, 0px)' }} />}
               </div>
             </main>
             {/* overlays stay between the header and the bottom nav, so both bars never move or get covered */}

@@ -324,3 +324,7 @@ main {
   transform: translateZ(0);
   -webkit-overflow-scrolling: touch;
 }
+/* chat pages: the message list shrinks so the input bar sits right above the keyboard */
+.kb-pad {
+  padding-bottom: var(--kb, 0px);
+}
