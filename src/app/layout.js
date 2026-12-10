@@ -4,7 +4,7 @@ import Providers from '@/components/Providers';
 export const metadata = {
   title: 'ABUGIDA — Kids Fashion',
   description: 'Stylish & comfy kids fashion — ABUGIDA',
-  icons: { icon: '/logo.png', apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: '/logo.png', apple: '/logo.png' },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'ABUGIDA', statusBarStyle: 'black-translucent' },
 };
