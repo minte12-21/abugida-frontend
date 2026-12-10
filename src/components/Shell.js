@@ -233,22 +233,25 @@ export default function Shell({ children }) {
     };
     const update = () => {
       const h = vv ? vv.height : window.innerHeight;
-      // no keyboard open -> remember the real full height (also handles rotation / address-bar changes)
-      if (h > full * 0.85) full = Math.max(window.innerHeight, h);
-      // the frame is pinned to the top of what you SEE (offsetTop), so the browser panning the page never lifts the nav
-      // only count it as a keyboard when a text field is focused and the gap is big (ignores browser bars / zoom)
       const ae = document.activeElement;
       const typing = !!ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-      let kb = Math.max(0, full - h);
-      if (!typing || kb < 120) kb = 0;
-      root.style.setProperty('--vvt', (vv ? Math.round(vv.offsetTop) : 0) + 'px');
-      const nav = document.getElementById('app-nav');
-      const navH = nav ? nav.offsetHeight : NAV_HEIGHT;
+      // While nobody is typing, follow the real screen height (address bar / rotation changes). While typing, keep it frozen.
+      if (!typing) full = Math.max(window.innerHeight, h);
       root.style.setProperty('--fh', full + 'px');
-      root.style.setProperty('--kb', kb + 'px');
-      root.style.setProperty('--kb-nav', Math.max(0, kb - navH) + 'px');
+      // keep the frame glued to the top of what you SEE, so the browser panning the page never lifts the nav
+      root.style.setProperty('--vvt', (vv ? Math.round(vv.offsetTop) : 0) + 'px');
+      // exact overlap: how far the keyboard covers the area above the nav (measured, not guessed)
+      const nav = document.getElementById('app-nav');
+      let lift = 0;
+      if (typing && nav && vv) {
+        const visibleBottom = vv.offsetTop + vv.height;
+        lift = Math.max(0, Math.round(nav.getBoundingClientRect().top - visibleBottom));
+        if (lift < 40) lift = 0;
+      }
+      root.style.setProperty('--kb', lift + 'px');
+      root.style.setProperty('--kb-nav', lift + 'px');
       if (window.scrollY > 0) window.scrollTo(0, 0);
-      if (kb > 80) {
+      if (lift > 0) {
         clearTimeout(t1);
         t1 = setTimeout(focusActive, 120);
       }
