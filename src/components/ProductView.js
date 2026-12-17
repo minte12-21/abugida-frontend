@@ -33,7 +33,7 @@ function Inner({ id }) {
   const cart = useCart();
   const favs = useFavs();
   const ask = useAskPrice();
-  const { data: p, loading, error } = useQuery(`/products/${id}`, { events: ['catalog:changed'] });
+  const { data: p, loading, error, reload } = useQuery(`/products/${id}`, { events: ['catalog:changed'] });
   const [idx, setIdx] = useState(0);
   const car = useRef(null);
 
@@ -50,7 +50,13 @@ function Inner({ id }) {
         </div>
       ) : error || !p ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
-          <div className="font-bold text-ink">{t('product_gone')}</div>
+          {/* "not available" only when the server really says the product is gone (404); a connection problem gets its own message */}
+          <div className="font-bold text-ink">{error && error.status !== 404 ? t('err_network') : t('product_gone')}</div>
+          {error && error.status !== 404 && (
+            <button className="btn-gold" onClick={reload}>
+              {t('try_again')}
+            </button>
+          )}
           <button className="btn-navy" onClick={closeProduct}>
             {t('close')}
           </button>
