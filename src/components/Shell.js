@@ -7,6 +7,7 @@ import Loader from './Loader';
 import ProductView from './ProductView';
 import OrderForm from './OrderForm';
 import SoldForm from './SoldForm';
+import AskSheet from './AskSheet';
 import { useAuth } from '@/lib/auth';
 import { useCart } from '@/lib/cart';
 import { useI18n } from '@/lib/i18n';
@@ -378,6 +379,7 @@ export default function Shell({ children }) {
             <ProductView />
             <OrderForm />
             <SoldForm />
+            <AskSheet />
           </div>
           <BottomNav section={previewing ? 'user' : section} />
           <Toasts />

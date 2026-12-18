@@ -13,6 +13,7 @@ export function UIProvider({ children }) {
   const [productId, setProductId] = useState(null);
   const [order, setOrder] = useState(null); // { items:[{product_id,qty}], fromCart }
   const [sold, setSold] = useState(null); // product object
+  const [askProduct, setAskProduct] = useState(null); // product being asked about (confirm sheet)
   // "view store as customer" for staff (kept for the browser tab only)
   const [preview, setPreviewState] = useState(false);
   useEffect(() => {
@@ -52,11 +53,14 @@ export function UIProvider({ children }) {
       closeOrder: () => setOrder(null),
       preview,
       setPreview,
+      askProduct,
+      openAsk: setAskProduct,
+      closeAsk: () => setAskProduct(null),
       sold,
       openSold: setSold,
       closeSold: () => setSold(null),
     }),
-    [toasts, toast, q, gender, typeId, productId, order, sold, preview, setPreview]
+    [toasts, toast, q, gender, typeId, productId, order, sold, askProduct, preview, setPreview]
   );
   return <UICtx.Provider value={value}>{children}</UICtx.Provider>;
 }
