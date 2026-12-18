@@ -5,8 +5,9 @@ import { useQuery } from '@/lib/hooks';
 
 // CHANGE THIS to your real Telegram channel link
 const TG_CHANNEL = 'https://t.me/abugidayehitsanatlibsbet';
-// Developer Telegram username
-const DEV_USERNAME = 'mintedev';
+// Developer company
+const DEV_NAME = 'Micore Solutions';
+const DEV_URL = 'https://micore-sol.vercel.app';
 
 // Texts for the new buttons (English / Amharic), so no dict.js change is needed
 const TXT = {
@@ -84,15 +85,23 @@ export default function ContactCard() {
       </a>
 
       {/* Developer credit */}
-      <div className="mt-4 text-center text-xs text-ink/55">
-        {x.dev}{' '}
+      <div className="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-ink/65">
+        <span>{x.dev}</span>
         <a
-          href={`https://t.me/${DEV_USERNAME}`}
+          href={DEV_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-bold text-ink/80 underline underline-offset-2"
+          className="group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 -my-1 transition-all duration-300 hover:bg-[#2E9BDC]/10 hover:-translate-y-0.5 hover:shadow-[0_6px_14px_rgba(46,155,220,.25)] active:scale-95"
         >
-          Minte
+          <img
+            src="/logo-mark.png"
+            alt="Micore Solutions"
+            className="w-5 h-5 object-contain transition-transform duration-500 group-hover:scale-125 group-hover:-rotate-6"
+          />
+          <span className="relative text-[13px] font-extrabold text-ink transition-colors duration-300 group-hover:text-[#2E9BDC]">
+            {DEV_NAME}
+            <span className="absolute -bottom-0.5 left-0 h-[2px] w-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-[#2E9BDC] to-[#F3DDB0] transition-transform duration-300 group-hover:scale-x-100" />
+          </span>
         </a>
       </div>
     </div>
